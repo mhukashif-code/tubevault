@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TubeVault Pro v5.3 — YouTube &amp; TikTok Archiver</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131923;
+    --panel-2: #1a2230;
+    --border: #283244;
+    --text: #e6edf3;
+    --muted: #8b98ae;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  a { color: #60a5fa; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .quick-add { background: var(--panel, #12161f); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; }
+  .quick-add textarea { width: 100%; margin: 8px 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; resize: vertical; }
+  .qa-head { display: flex; flex-direction: column; gap: 2px; }
+  .qa-sub { color: var(--muted); font-size: 12px; }
+  .qa-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .qa-opt { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+  .qa-opt select { min-width: 150px; }
+  .qa-check { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--text); padding-bottom: 7px; }
+  .qa-msg { font-size: 12px; color: var(--muted); padding-bottom: 7px; flex: 1 1 220px; }
+  .qa-auto { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); align-items: center; font-size: 12px; color: var(--muted); }
+  .shell { max-width: 1280px; margin: 0 auto; padding: 18px 20px 64px; }
+
+  .file-banner {
+    display: none; background: #271d0c; border: 1px solid #92400e; color: #fde68a;
+    padding: 12px 16px; border-radius: var(--radius); margin-bottom: 16px;
+    align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .file-banner.show { display: flex; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444, #3b82f6);
+    display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff;
+  }
+  .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .pro-badge {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; padding: 2px 7px; border-radius: 999px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff;
+  }
+  .brand small { color: var(--muted); font-size: 12px; display: block; }
+
+  .env-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    font-size: 12px; padding: 3px 9px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill.ok { color: #86efac; border-color: #166534; background: #0f291a; }
+  .pill.warn { color: #fde68a; border-color: #854d0e; background: #291d0a; }
+  .pill.bad { color: #fca5a5; border-color: #991b1b; background: #2b1111; }
+
+  .tabs {
+    display: flex; gap: 6px; margin: 16px 0; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;
+  }
+  .tab:hover { color: var(--text); background: var(--panel); }
+  .tab.active { color: var(--text); background: var(--panel-2); border-color: var(--border); }
+  .badge {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+    background: #232d3f; color: var(--muted); font-size: 11px;
+  }
+
+  button, .btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover:not(:disabled), .btn:hover { border-color: #58a6ff; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  button.success { background: #15803d; border-color: #16a34a; color: #fff; }
+  button.warn { background: #92400e; border-color: #d97706; color: #fef3c7; }
+  button.danger { background: #7f1d1d; border-color: #b91c1c; color: #fecaca; }
+  button.sm { padding: 5px 9px; font-size: 12px; }
+
+  input, select, textarea {
+    width: 100%; background: #0b0f17; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+  .summary-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat-card .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-card .v { font-size: 19px; font-weight: 700; margin-top: 3px; }
+  .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .mini-bar { height: 5px; background: #212a3a; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .mini-fill { height: 100%; background: var(--accent); }
+
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .toolbar-left, .toolbar-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .channel-list { display: grid; gap: 10px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .card-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+  }
+  .ch-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ch-title h3 { margin: 0; font-size: 16px; }
+  .tag {
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; text-transform: uppercase;
+  }
+  .tag.youtube { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+  .tag.tiktok { background: rgba(236,72,153,0.16); color: #f9a8d4; border: 1px solid rgba(236,72,153,0.35); }
+  .tag.budget { background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); text-transform: none; }
+  .tag.quota { background: rgba(168,85,247,0.16); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.35); text-transform: none; }
+  .tag.acc { background: rgba(34,197,94,0.14); color: #86efac; border: 1px solid rgba(34,197,94,0.35); text-transform: none; }
+  .tag.off { background: #21262d; color: var(--muted); }
+
+  .meta { font-size: 12px; color: var(--muted); margin-top: 5px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .progress-wrap { margin-top: 10px; }
+  .progress-bar { height: 7px; background: #212a3a; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
+  .progress-fill.done { background: var(--green); }
+  .progress-fill.warning { background: var(--amber); }
+  .progress-fill.error { background: var(--red); }
+  .status-line {
+    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 12px; color: var(--muted); margin-top: 6px;
+  }
+  .status-msg.done { color: #86efac; }
+  .status-msg.warning { color: #fde68a; }
+  .status-msg.error { color: #fca5a5; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+  .dur-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .section-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 14px;
+  }
+  .section-box h3 { margin: 0 0 12px; font-size: 15px; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .check-row input[type="checkbox"] { width: auto; }
+  .check-row label { margin: 0; color: var(--text); font-weight: 500; cursor: pointer; }
+
+  .estimator-box {
+    background: #0f1623; border: 1px solid #293852; border-radius: 9px; padding: 12px 14px;
+  }
+  .estimator-box h4 { margin: 0 0 8px; font-size: 13px; color: #93c5fd; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .est-result {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: #141d2e; border: 1px solid #26344d; border-radius: 8px; padding: 8px 12px; margin-top: 8px;
+    font-size: 12px;
+  }
+
+  .table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--panel-2); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+  tr:hover td { background: rgba(59,130,246,0.05); }
+
+  .log-box {
+    background: #080b10; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; height: 470px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+  }
+  .log-line { padding: 2px 0; border-bottom: 1px solid rgba(48,54,61,0.35); word-break: break-word; }
+  .log-t { color: #6e7681; }
+  .log-ch { color: #93c5fd; font-weight: 600; }
+  .lvl-error { color: #fca5a5; }
+  .lvl-warning { color: #fde68a; }
+  .lvl-success { color: #86efac; }
+  .lvl-debug { color: #6e7681; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    max-width: 740px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px 20px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-head h2 { margin: 0; font-size: 17px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #1f2937; color: #fff;
+    border: 1px solid var(--border); padding: 10px 14px; border-radius: 9px;
+    font-size: 13px; box-shadow: 0 10px 25px rgba(0,0,0,0.45); display: none; z-index: 80;
+    max-width: 440px;
+  }
+  .toast.show { display: block; }
+  .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div id="fileBanner" class="file-banner">
+    <div>
+      <strong>Opened directly from disk (<code>file://</code>):</strong>
+      Run <code>start.bat</code> first so the local Python server starts, then open the dashboard link.
+    </div>
+    <a class="btn primary" href="http://127.0.0.1:8765" target="_blank" rel="noopener">Open http://127.0.0.1:8765</a>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="logo">TV</div>
+      <div>
+        <h1>TubeVault <span class="pro-badge">PRO v5.3</span></h1>
+        <small>Batch Profile Archiver · Per-Run Video Quotas (1–4/profile), Oldest-to-Newest Progression &amp; Live Remaining Tracker</small>
+      </div>
+    </div>
+    <div class="env-pills" id="envPills">
+      <span class="pill">Connecting…</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="channels" onclick="switchTab('channels')">Channels <span class="badge" id="chanCount">0</span></button>
+    <button class="tab" data-tab="library" onclick="switchTab('library')">Library <span class="badge" id="libCount">0</span></button>
+    <button class="tab" data-tab="accounts" onclick="switchTab('accounts')">Accounts <span class="badge" id="accCount">0</span></button>
+    <button class="tab" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+    <button class="tab" data-tab="activity" onclick="switchTab('activity')">Activity <span class="badge" id="logCount">0</span></button>
+  </nav>
+
+  <!-- CHANNELS TAB -->
+  <section id="view-channels" class="view active">
+    <div class="quick-add" id="quickAdd">
+      <div class="qa-head">
+        <strong>⚡ Add many profiles at once</strong>
+        <span class="qa-sub">Paste any list: TikTok/YouTube links or @usernames, one per line. TubeVault downloads every video, oldest first, and keeps picking up new ones.</span>
+      </div>
+      <textarea id="qa_text" rows="4" placeholder="https://www.tiktok.com/@user1&#10;https://www.tiktok.com/@user2&#10;@user3&#10;https://www.youtube.com/@channel"></textarea>
+      <div class="qa-row">
+        <label class="qa-opt">Quality
+          <select id="qa_quality">
+            <option value="default">Default</option><option value="best">Best</option>
+            <option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option>
+            <option value="audio">Audio only</option>
+          </select>
+        </label>
+        <label class="qa-opt">Videos per profile per day
+          <select id="qa_daily">
+            <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
+            <option value="5">5</option><option value="10">10</option><option value="0">No limit</option>
+          </select>
+        </label>
+        <label class="qa-opt">Auto-check for new videos
+          <select id="qa_auto">
+            <option value="0">Off</option><option value="1">Every hour</option><option value="3" selected>Every 3 hours</option>
+            <option value="6">Every 6 hours</option><option value="12">Every 12 hours</option><option value="24">Every day</option>
+          </select>
+        </label>
+        <label class="qa-opt qa-check"><input id="qa_start" type="checkbox" checked /> Start downloading now</label>
+        <button class="primary" id="qa_btn" onclick="quickAdd()">➕ Add profiles</button>
+        <span id="qa_msg" class="qa-msg"></span>
+      </div>
+      <div class="qa-row qa-auto">
+        <span id="autoModeLabel">Auto mode: …</span>
+        <button onclick="autoModeOn()" title="Apply the daily limit + auto-check to every profile you already added">🤖 Turn on for ALL profiles</button>
+        <button onclick="apiPost('/api/auto-mode', {hours: 0, everything: false}, 'Auto mode off')">Turn off</button>
+      </div>
+    </div>
+    <div class="summary-bar">
+      <div class="stat-card">
+        <div class="k">Profiles / Active</div>
+        <div class="v"><span id="statChannels">0</span> <span style="font-size:14px;color:var(--muted)">(<span id="statActive">0</span> running)</span></div>
+        <div class="sub" id="statNextAuto">Auto-check: off</div>
+      </div>
+      <div class="stat-card">
+        <div class="k">Downloaded vs Remaining</div>
+        <div class="v"><span id="statFiles" style="color:#86efac">0</span> <span style="font-size:13px;color:var(--muted)">/ <span id="statRemaining" style="color:#fde68a">—</span> left</span></div>
+        <div class="mini-bar"><div class="mini-fill" id="statArchiveFill" style="width:0%;background:var(--green)"></div></div>
+        <div class="sub" id="statArchiveSub">Click Scan Counts to tally all profiles</div>
+      </div>
+      <div class="stat-card">
+        <div class="k">Daily limit per profile</div>
+        <div style="display:flex;gap:5px;margin-top:5px;align-items:center">
+          <select id="quickQuotaSelect" onchange="setQuickQuota(this.value)" style="padding:5px 8px;font-weight:700">
+            <option value="1">1 video / day</option>
+            <option value="2" selected>2 videos / day</option>
+            <option value="3">3 videos / day</option>
+            <option value="4">4 videos / day</option>
+            <option value="5">5 videos / day</option>
+            <option value="0">No limit</option>
+          </select>
+        </div>
+        <div class="sub" id="statBatchEst">Up to 0 videos per batch run</div>
+      </div>
+      <div class="stat-card">
+        <div class="k">Archive Size &amp; Free Space</div>
+        <div class="v"><span id="statBytes">0 B</span> <span style="font-size:13px;color:var(--muted)">(<span id="statDiskFree">—</span> free)</span></div>
+        <div class="mini-bar"><div class="mini-fill" id="statDiskFill" style="width:0%"></div></div>
+        <div class="sub">Avg: <strong id="statAvgVideo" style="color:var(--text)">0 MB</strong>/vid · <span id="statDiskSub">—</span></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="primary" onclick="openChannelModal()">+ Add profile</button>
+        <button class="success" id="btnRunBatch" style="font-weight:800" onclick="apiPost('/api/run-all', {mode: 'new'}, 'Queued today\'s videos for all profiles')">⬇ Download today's videos</button>
+        <button onclick="apiPost('/api/run-all', {mode: 'scan'}, 'Scanning all profiles to count downloaded vs remaining')">📊 Scan Counts</button>
+        <button onclick="if(confirm('Download EVERY remaining video of ALL profiles, ignoring the daily limit?'))apiPost('/api/run-all', {mode: 'all'}, 'Queued full download')">⬇ Download EVERYTHING</button>
+        <button id="btnPauseQueue" class="warn" onclick="apiPost('/api/queue/toggle-pause', {})">⏸ Pause</button>
+        <button class="danger" onclick="if(confirm('Stop ALL running and queued downloads?'))apiPost('/api/stop-all', {}, 'Stopping all jobs')">■ Stop all</button>
+      </div>
+      <div class="toolbar-right">
+        <input id="searchInput" type="search" placeholder="Filter channels…" style="width:185px" oninput="renderChannels()" />
+        <select id="platformFilter" style="width:130px" onchange="renderChannels()">
+          <option value="all">All platforms</option>
+          <option value="youtube">YouTube</option>
+          <option value="tiktok">TikTok</option>
+        </select>
+        <button onclick="apiPost('/api/open-root', {})">📁 Open folder</button>
+      </div>
+    </div>
+
+    <div id="channelList" class="channel-list"></div>
+  </section>
+
+  <!-- LIBRARY TAB -->
+  <section id="view-library" class="view">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input id="libSearch" type="search" placeholder="Search title, channel, or ID…" style="width:240px" oninput="loadLibrary()" />
+        <select id="libChannelFilter" style="width:180px" onchange="loadLibrary()">
+          <option value="">All channels</option>
+        </select>
+        <select id="libPlatformFilter" style="width:130px" onchange="loadLibrary()">
+          <option value="all">All platforms</option>
+          <option value="youtube">YouTube</option>
+          <option value="tiktok">TikTok</option>
+        </select>
+        <select id="libSort" style="width:165px" onchange="loadLibrary()">
+          <option value="newest">Newest downloaded</option>
+          <option value="upload_desc">Upload date (newest)</option>
+          <option value="largest">Largest per video</option>
+          <option value="smallest">Smallest per video</option>
+          <option value="longest">Longest duration</option>
+        </select>
+      </div>
+      <div class="toolbar-right">
+        <span id="libSummaryPill" class="pill">0 videos</span>
+        <button onclick="apiPost('/api/refresh-stats', {}, 'Synced disk files with SQLite')">↻ Sync disk</button>
+        <a class="btn" href="/api/export/library.csv" download="TubeVault_Library.csv">⬇ Export CSV</a>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Channel</th>
+            <th>Upload Date</th>
+            <th>Duration</th>
+            <th>Size / Video</th>
+            <th>Format</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="libTableBody">
+          <tr><td colspan="7" class="empty">Loading archived videos…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ACCOUNTS TAB -->
+  <section id="view-accounts" class="view">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="primary" onclick="openAccountModal()">+ Add account</button>
+      </div>
+      <div class="toolbar-right" style="font-size:12px; color:var(--muted)">
+        Export cookies in Netscape <code>cookies.txt</code> or JSON format while signed in.
+      </div>
+    </div>
+    <div id="accountList" class="channel-list"></div>
+  </section>
+
+  <!-- SETTINGS TAB -->
+  <section id="view-settings" class="view">
+    <form id="settingsForm" onsubmit="saveSettings(event)">
+      <div class="section-box">
+        <h3>Batch Progression, Order &amp; TikTok Direct-Stream Engine</h3>
+        <div class="grid-3">
+          <div>
+            <label>Default videos per profile per run (0 = all)</label>
+            <input id="set_default_videos_per_run" type="number" min="0" max="500" value="2" />
+          </div>
+          <div>
+            <label>Chronological Download Order</label>
+            <select id="set_default_download_order">
+              <option value="oldest_first">Oldest un-downloaded first → then Newest (Backlog Progression)</option>
+              <option value="newest_first">Newest first</option>
+            </select>
+          </div>
+          <div>
+            <label>TikTok 403 Bypass Mode</label>
+            <select id="set_tiktok_bypass_mode">
+              <option value="auto">Automatic (Direct Feed CDN → Mobile API → Cookie-less TLS)</option>
+              <option value="no_cookies">Public Cookie-less + Mobile API (recommended)</option>
+              <option value="mobile_api">Force TikTok Mobile App API</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:10px">
+          <div style="font-size:12px; color:var(--muted)">
+            In <strong>Oldest un-downloaded first</strong> mode, TubeVault finishes older profile videos first in order, logs them to history, and moves to newly posted videos afterward.
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="primary" id="btnUpdateYtdlp" onclick="updateYtdlp()">↻ Update yt-dlp (Nightly)</button>
+            <button type="button" onclick="testEndpoint('/api/test-tiktok', 'Testing TikTok…')">Test TikTok</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h3>Per-Video Size Budget &amp; Storage Protection</h3>
+        <div class="grid-3">
+          <div>
+            <label>Default max size per video (MB, 0 = unlimited)</label>
+            <input id="set_default_max_video_mb" type="number" min="0" step="10" placeholder="e.g. 500" />
+          </div>
+          <div>
+            <label>Minimum free disk space guard (GB)</label>
+            <input id="set_min_free_disk_gb" type="number" min="0" step="1" />
+          </div>
+          <div>
+            <label>Default quality</label>
+            <select id="set_default_quality">
+              <option value="best">Best available</option>
+              <option value="2160">2160p (4K)</option>
+              <option value="1440">1440p (2K)</option>
+              <option value="1080">1080p (Full HD)</option>
+              <option value="720">720p (HD)</option>
+              <option value="480">480p</option>
+              <option value="audio">Audio only (MP3)</option>
+            </select>
+          </div>
+        </div>
+        <div class="check-row" style="margin-top:10px">
+          <input id="set_budget_fit_quality" type="checkbox" />
+          <label for="set_budget_fit_quality">
+            <strong>Smart Quality-Fit:</strong> When a video exceeds the per-video MB cap, automatically pick a lower resolution that fits instead of skipping the video
+          </label>
+        </div>
+
+        <div class="estimator-box" style="margin-top:12px">
+          <h4>
+            <span>Per-Video Size &amp; Storage Estimator</span>
+            <span style="font-weight:400; color:var(--muted)">Plan how much MB/video &amp; total GB you need</span>
+          </h4>
+          <div class="grid-3">
+            <div>
+              <label>Target Quality</label>
+              <select id="est_quality" onchange="updateEstimator('settings')">
+                <option value="audio">Audio MP3 (~1.4 MB/min)</option>
+                <option value="480">480p (~4.2 MB/min)</option>
+                <option value="720">720p (~10.5 MB/min)</option>
+                <option value="1080" selected>1080p (~22 MB/min)</option>
+                <option value="1440">1440p (~52 MB/min)</option>
+                <option value="2160">4K 2160p (~135 MB/min)</option>
+              </select>
+            </div>
+            <div>
+              <label>Typical Video Length (minutes)</label>
+              <input id="est_mins" type="number" min="1" max="600" value="12" oninput="updateEstimator('settings')" />
+            </div>
+            <div>
+              <label>Number of Videos</label>
+              <input id="est_count" type="number" min="1" max="50000" value="100" oninput="updateEstimator('settings')" />
+            </div>
+          </div>
+          <div class="est-result">
+            <span id="est_settings_out">Estimated: <strong>~264 MB / video</strong> · Total: <strong>25.8 GB</strong></span>
+            <button type="button" class="sm primary" onclick="applyEstimatedDefault()">Set as default max MB/video</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h3>Storage, Naming &amp; Post-Processing</h3>
+        <div class="grid-2">
+          <div>
+            <label>Main download folder</label>
+            <div style="display:flex; gap:6px">
+              <input id="set_download_root" type="text" />
+              <button type="button" onclick="browseRoot()">Browse…</button>
+            </div>
+          </div>
+          <div>
+            <label>Filename template</label>
+            <select id="set_filename_template">
+              <option value="date_title">2026-11-21 - Video Title [ID].mp4</option>
+              <option value="index_date_title">0001 - 2026-11-21 - Video Title [ID].mp4</option>
+              <option value="year_folder">2026 / 2026-11-21 - Video Title [ID].mp4</option>
+              <option value="title_id">Video Title [ID].mp4</option>
+            </select>
+          </div>
+          <div>
+            <label>Default cookie account</label>
+            <select id="set_default_cookie_profile"></select>
+          </div>
+          <div>
+            <label>SponsorBlock (requires FFmpeg)</label>
+            <select id="set_sponsorblock">
+              <option value="off">Off</option>
+              <option value="mark">Mark sponsor segments as chapters</option>
+              <option value="remove">Cut out sponsor &amp; self-promo segments</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="grid-2">
+          <div>
+            <div class="check-row"><input id="set_fast_check" type="checkbox" /><label for="set_fast_check">Fast-check mode (stop at first known YouTube video)</label></div>
+            <div class="check-row"><input id="set_embed_metadata" type="checkbox" /><label for="set_embed_metadata">Embed title &amp; upload metadata</label></div>
+            <div class="check-row"><input id="set_embed_chapters" type="checkbox" /><label for="set_embed_chapters">Embed video chapters</label></div>
+            <div class="check-row"><input id="set_embed_thumbnail" type="checkbox" /><label for="set_embed_thumbnail">Embed cover thumbnail inside MP4/MKV</label></div>
+          </div>
+          <div>
+            <div class="check-row"><input id="set_write_thumbnail" type="checkbox" /><label for="set_write_thumbnail">Save separate thumbnail (.jpg)</label></div>
+            <div class="check-row"><input id="set_write_description" type="checkbox" /><label for="set_write_description">Save description file (.description)</label></div>
+            <div class="check-row"><input id="set_write_info_json" type="checkbox" /><label for="set_write_info_json">Save full metadata JSON (.info.json)</label></div>
+            <div class="check-row"><input id="set_subtitles" type="checkbox" /><label for="set_subtitles">Download subtitles</label></div>
+            <div style="margin-top:4px">
+              <label>Subtitle languages</label>
+              <input id="set_sub_langs" type="text" placeholder="en" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h3>Performance, Automation &amp; Network</h3>
+        <div class="grid-3">
+          <div>
+            <label>Channels at the same time</label>
+            <input id="set_max_parallel" type="number" min="1" max="8" />
+          </div>
+          <div>
+            <label>Parallel chunks per video (1–16)</label>
+            <input id="set_concurrent_fragments" type="number" min="1" max="16" />
+          </div>
+          <div>
+            <label>Retries on network error</label>
+            <input id="set_retries" type="number" min="0" max="30" />
+          </div>
+          <div>
+            <label>Min pause between videos (sec)</label>
+            <input id="set_sleep_min" type="number" min="0" max="120" />
+          </div>
+          <div>
+            <label>Max pause between videos (sec)</label>
+            <input id="set_sleep_max" type="number" min="0" max="300" />
+          </div>
+          <div>
+            <label>Speed limit (e.g. 5M, 800K, blank = max)</label>
+            <input id="set_rate_limit" type="text" placeholder="5M" />
+          </div>
+          <div>
+            <label>Daily limit per profile (0 = no limit)</label>
+            <input id="set_daily_limit" type="number" min="0" max="500" />
+          </div>
+          <div>
+            <label>Automatic check every N hours (0 = off)</label>
+            <input id="set_auto_check_hours" type="number" min="0" max="168" step="0.5" />
+          </div>
+          <div>
+            <label>Active window start (HH:MM)</label>
+            <input id="set_schedule_start" type="time" />
+          </div>
+          <div>
+            <label>Active window end (HH:MM)</label>
+            <input id="set_schedule_end" type="time" />
+          </div>
+        </div>
+        <div class="check-row" style="margin-top:8px">
+          <input id="set_schedule_window_enabled" type="checkbox" />
+          <label for="set_schedule_window_enabled">Only trigger automatic checks during the active time window above (e.g. off-peak hours)</label>
+        </div>
+          <div class="check-row"><input id="set_auto_check_on_start" type="checkbox" /><label for="set_auto_check_on_start">Check for new videos right after TubeVault starts</label></div>
+
+        <div class="grid-2" style="margin-top:10px">
+          <div>
+            <label>Proxy mode</label>
+            <select id="set_proxy_mode">
+              <option value="auto">Automatic (use Windows/system proxy)</option>
+              <option value="none">No proxy (direct connection)</option>
+              <option value="custom">Custom HTTP/SOCKS proxy</option>
+            </select>
+          </div>
+          <div>
+            <label>Custom proxy URL</label>
+            <input id="set_proxy_url" type="text" placeholder="http://127.0.0.1:7890" />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label>Optional post-download command hook (env vars: <code>TV_FILE</code>, <code>TV_TITLE</code>, <code>TV_CHANNEL</code>)</label>
+          <input id="set_post_hook_cmd" type="text" placeholder='e.g. echo Saved "%TV_TITLE%"' />
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px">
+          <button type="button" onclick="testEndpoint('/api/test-connection', 'Testing YouTube…')">Test YouTube</button>
+          <button type="button" onclick="apiPost('/api/recheck-env', {}, 'Environment re-checked')">Re-check tools</button>
+          <a class="btn" href="/api/backup/export" download="TubeVault_Backup.json">⬇ Export backup</a>
+          <button type="button" onclick="document.getElementById('backupFileInput').click()">⬆ Import backup</button>
+          <input id="backupFileInput" type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+        <div id="testResult" style="font-size:12px; color:var(--muted); margin-top:8px"></div>
+      </div>
+
+      <button type="submit" class="primary">Save settings</button>
+    </form>
+  </section>
+
+  <!-- ACTIVITY TAB -->
+  <section id="view-activity" class="view">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <select id="logLevelFilter" style="width:155px" onchange="renderLogs()">
+          <option value="all">All levels</option>
+          <option value="info">Info &amp; above</option>
+          <option value="warning">Warnings &amp; errors</option>
+          <option value="error">Errors only</option>
+        </select>
+        <div class="check-row" style="margin:0"><input id="autoScroll" type="checkbox" checked /><label for="autoScroll">Auto-scroll</label></div>
+      </div>
+      <div class="toolbar-right">
+        <button onclick="clearLogs()">Clear view</button>
+      </div>
+    </div>
+    <div id="logBox" class="log-box"></div>
+  </section>
+</div>
+
+<!-- ADD / EDIT CHANNEL MODAL -->
+<div id="channelModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('channelModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="chModalTitle">Add channel</h2>
+      <button class="sm" onclick="closeModal('channelModal')">✕</button>
+    </div>
+    <input id="ch_id" type="hidden" />
+    <div style="display:grid; gap:10px">
+      <div>
+        <label>Channel or profile URL (e.g. https://www.tiktok.com/@username or https://www.youtube.com/@handle)</label>
+        <input id="ch_url" type="text" placeholder="https://www.tiktok.com/@kaeldrummond07 or https://www.youtube.com/@handle" />
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Display name (optional)</label>
+          <input id="ch_name" type="text" placeholder="Auto-detected" />
+        </div>
+        <div>
+          <label>Folder name (optional)</label>
+          <input id="ch_folder" type="text" placeholder="Auto-named" />
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label>YouTube tab / content</label>
+          <select id="ch_content">
+            <option value="videos">Videos</option>
+            <option value="shorts">Shorts</option>
+            <option value="streams">Live streams</option>
+            <option value="all">All tabs (no fast-check)</option>
+          </select>
+        </div>
+        <div>
+          <label>Quality</label>
+          <select id="ch_quality" onchange="updateChannelEstimator()">
+            <option value="default">Use default setting</option>
+            <option value="best">Best available</option>
+            <option value="2160">2160p (4K)</option>
+            <option value="1440">1440p (2K)</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+            <option value="audio">Audio only (MP3)</option>
+          </select>
+        </div>
+        <div>
+          <label>Account cookies</label>
+          <select id="ch_cookie_profile"></select>
+        </div>
+      </div>
+
+      <!-- Per-Video Size & Duration Preset Section -->
+      <div class="estimator-box">
+        <h4>
+          <span>Per-Video Size Budget, Duration &amp; Channel Storage Quota</span>
+          <span style="font-weight:400; color:var(--muted)">Set MB/video &amp; Min/Sec bounds</span>
+        </h4>
+        <div class="preset-row">
+          <button type="button" class="sm" onclick="applyPreset(100, 0, 0, 0, 15, 3, 0)">TikTok / Shorts (15s–3m, ≤100 MB)</button>
+          <button type="button" class="sm" onclick="applyPreset(450, 0, 50, 3, 30, 60, 0)">YouTube Main (3m30s–60m, ≤450 MB)</button>
+          <button type="button" class="sm" onclick="applyPreset(1500, 0, 200, 5, 0, 120, 0)">Long HD (5m–120m, ≤1.5 GB)</button>
+          <button type="button" class="sm" onclick="applyPreset(0, 0, 0, 0, 0, 0, 0)">Unlimited</button>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>Max size per video (MB, 0 = default)</label>
+            <input id="ch_max_video_mb" type="number" min="0" step="10" value="0" oninput="updateChannelEstimator()" />
+          </div>
+          <div>
+            <label>Min size per video (MB, 0 = none)</label>
+            <input id="ch_min_video_mb" type="number" min="0" step="1" value="0" />
+          </div>
+          <div>
+            <label>Channel storage cap (GB, 0 = unlimited)</label>
+            <input id="ch_max_channel_gb" type="number" min="0" step="1" value="0" oninput="updateChannelEstimator()" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:8px">
+          <div>
+            <label>Min duration (Minutes : Seconds)</label>
+            <div class="dur-pair">
+              <input id="ch_min_dur_m" type="number" min="0" step="1" value="0" placeholder="Min" title="Minutes" />
+              <input id="ch_min_dur_s" type="number" min="0" max="59" step="1" value="0" placeholder="Sec" title="Seconds" />
+            </div>
+          </div>
+          <div>
+            <label>Max duration (Minutes : Seconds)</label>
+            <div class="dur-pair">
+              <input id="ch_max_dur_m" type="number" min="0" step="1" value="0" placeholder="Min" title="Minutes" />
+              <input id="ch_max_dur_s" type="number" min="0" max="59" step="1" value="0" placeholder="Sec" title="Seconds" />
+            </div>
+          </div>
+        </div>
+        <div class="est-result" id="chEstimatorNote">
+          Select a preset or set a max MB/video limit above to cap per-video disk usage.
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label>Videos per run (0 = dashboard quota · -1 = everything)</label>
+          <input id="ch_videos_per_run" type="number" min="-1" max="500" value="0" placeholder="-1 = download everything" />
+        </div>
+        <div>
+          <label>Download order</label>
+          <select id="ch_download_order">
+            <option value="default">Use default (Oldest → Newest)</option>
+            <option value="oldest_first">Oldest un-downloaded first → Newest</option>
+            <option value="newest_first">Newest first</option>
+          </select>
+        </div>
+        <div>
+          <label>Only last N days (0 = all)</label>
+          <input id="ch_date_after_days" type="number" min="0" value="0" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Must include title keywords (comma-separated, optional)</label>
+          <input id="ch_include_keywords" type="text" placeholder="e.g. tutorial, full course" />
+        </div>
+        <div>
+          <label>Exclude title keywords (comma-separated, optional)</label>
+          <input id="ch_exclude_keywords" type="text" placeholder="e.g. trailer, teaser, live" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>TikTok sample video link (optional, only for the automatic profile reader)</label>
+          <input id="ch_sample_video" type="text" placeholder="https://www.tiktok.com/@user/video/1234567890" />
+        </div>
+        <div style="display:flex; align-items:end">
+          <div class="check-row"><input id="ch_enabled" type="checkbox" checked /><label for="ch_enabled">Include in Check All</label></div>
+        </div>
+      </div>
+
+      <div id="ttLinksBox" style="border:1px solid var(--border, #2a3140); border-radius:10px; padding:12px; display:none">
+        <label>TikTok video links <span id="ch_links_count" class="tag"></span>
+          <span style="font-weight:400; opacity:.75">&nbsp;— most reliable way for TikTok (works even when TikTok blocks the profile list)</span></label>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0">
+          <label class="sm primary" style="cursor:pointer; display:inline-block; padding:7px 12px; border-radius:8px; background:var(--accent, #3b82f6); color:#fff; font-weight:600">
+            📄 Import links from a saved TikTok page (easiest)
+            <input type="file" accept=".html,.htm,.mhtml,.txt" multiple style="display:none" onchange="importLinksFromFiles(event)" />
+          </label>
+          <span style="font-size:12px; opacity:.8">Open the profile, scroll to the very bottom, press <b>Ctrl+S</b> → "Webpage, Complete", then pick that file here.</span>
+        </div>
+        <textarea id="ch_links_text" rows="3" placeholder="Paste video links here, one per line (https://www.tiktok.com/@name/video/123…). Pasting more later only adds the new ones."></textarea>
+        <details style="margin-top:8px">
+          <summary style="cursor:pointer">How to collect ALL links of a profile automatically (3 steps)</summary>
+          <ol style="margin:8px 0 8px 18px; padding:0; font-size:12.5px; line-height:1.55">
+            <li>Click <b>Copy collector script</b> below.</li>
+            <li>Open the profile on <b>tiktok.com</b> in Chrome, press <b>F12</b> → <b>Console</b>, paste the script and press <b>Enter</b> (if Chrome asks, type <code>allow pasting</code> first). It scrolls to the bottom by itself — wait for the pop-up. Allow Chrome's "local network" prompt if it appears.</li>
+            <li>The links are sent to TubeVault (a channel is created if needed) <b>and</b> copied to your clipboard — if you don't see them here, paste them in the box above.</li>
+          </ol>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="sm primary" onclick="copyCollectorScript()">Copy collector script</button>
+            <button type="button" class="sm danger" onclick="clearChannelLinks()">Clear saved links</button>
+          </div>
+          <div style="font-size:12px; opacity:.75; margin-top:6px">Saved links replace the profile page as the video source (oldest first, already-downloaded videos are skipped). Run the script again whenever you want newer videos added.</div>
+        </details>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeModal('channelModal')">Cancel</button>
+      <button onclick="saveChannel(null)">Save</button>
+      <button class="primary" onclick="saveChannel('new')">Save &amp; check for new</button>
+      <button class="success" onclick="saveChannel('all')">Save &amp; download ALL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / REFRESH ACCOUNT MODAL -->
+<div id="accountModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('accountModal')">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head">
+      <h2 id="accModalTitle">Add account</h2>
+      <button class="sm" onclick="closeModal('accountModal')">✕</button>
+    </div>
+    <input id="acc_id" type="hidden" />
+    <div style="display:grid; gap:10px">
+      <div id="accNameRow">
+        <label>Account label</label>
+        <input id="acc_name" type="text" placeholder="e.g. YouTube Main or TikTok" />
+      </div>
+      <div id="accTypeRow">
+        <label>Source type</label>
+        <select id="acc_type" onchange="toggleAccType()">
+          <option value="file">Pasted cookies (cookies.txt or JSON)</option>
+          <option value="browser">Read directly from browser</option>
+        </select>
+      </div>
+      <div id="accFileFields">
+        <label>Cookies content (Netscape cookies.txt or JSON export)</label>
+        <textarea id="acc_content" rows="8" placeholder="# Netscape HTTP Cookie File..."></textarea>
+        <div style="margin-top:6px">
+          <input type="file" accept=".txt,.json" onchange="loadCookieFile(event)" />
+        </div>
+      </div>
+      <div id="accBrowserFields" style="display:none" class="grid-2">
+        <div>
+          <label>Browser</label>
+          <select id="acc_browser">
+            <option value="firefox">Firefox</option>
+            <option value="chrome">Chrome</option>
+            <option value="edge">Edge</option>
+            <option value="brave">Brave</option>
+            <option value="opera">Opera</option>
+          </select>
+        </div>
+        <div>
+          <label>Browser profile name (optional)</label>
+          <input id="acc_browser_profile" type="text" placeholder="Default" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeModal('accountModal')">Cancel</button>
+      <button class="primary" onclick="saveAccount()">Save account</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEDIA PREVIEW PLAYER MODAL -->
+<div id="playerModal" class="modal-backdrop" onclick="if(event.target===this)closePlayer()">
+  <div class="modal" style="max-width:860px">
+    <div class="modal-head">
+      <h2 id="playerTitle" style="font-size:15px">Preview</h2>
+      <button class="sm" onclick="closePlayer()">✕</button>
+    </div>
+    <video id="videoPlayer" controls style="width:100%; max-height:68vh; background:#000; border-radius:8px"></video>
+    <div id="playerMeta" class="meta" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const IS_FILE = window.location.protocol === "file:";
+const API_BASE = IS_FILE ? "http://127.0.0.1:8765" : "";
+if (IS_FILE) document.getElementById("fileBanner").classList.add("show");
+
+let STATE = { settings: {}, channels: [], cookie_profiles: [], env: {}, disk: {}, library: {}, queue: [], logs: [], last_log_id: 0 };
+let ALL_LOGS = [];
+let settingsLoaded = false;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function fmtBytes(b) {
+  b = Number(b || 0);
+  if (b < 1024) return b + " B";
+  const u = ["KB", "MB", "GB", "TB"];
+  let i = -1;
+  do { b /= 1024; i++; } while (b >= 1024 && i < u.length - 1);
+  return b.toFixed(b >= 10 ? 1 : 2) + " " + u[i];
+}
+
+function fmtDur(sec) {
+  sec = Number(sec || 0);
+  if (!sec) return "—";
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  return h > 0 ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${m}:${String(s).padStart(2,"0")}`;
+}
+
+function fmtTime(ts) {
+  if (!ts) return "Never";
+  return new Date(ts * 1000).toLocaleString();
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 3600);
+}
+
+
+async function quickAdd() {
+  const text = document.getElementById("qa_text").value.trim();
+  const msg = document.getElementById("qa_msg");
+  if (!text) { msg.textContent = "Paste at least one profile link or @username."; return; }
+  const btn = document.getElementById("qa_btn");
+  btn.disabled = true; msg.textContent = "Adding…";
+  try {
+    const res = await apiPost("/api/channels/bulk-add", {
+      text, quality: document.getElementById("qa_quality").value,
+      auto_hours: Number(document.getElementById("qa_auto").value || 0),
+      daily_limit: Number(document.getElementById("qa_daily").value || 0),
+      start: document.getElementById("qa_start").checked
+    });
+    const parts = [];
+    if (res.added.length) parts.push("✅ Added " + res.added.length + ": " + res.added.slice(0, 6).join(", ") + (res.added.length > 6 ? "…" : ""));
+    if (res.duplicates.length) parts.push("↩ Already added: " + res.duplicates.length);
+    if (res.invalid.length) parts.push("⚠ Ignored: " + res.invalid.slice(0, 4).join(", "));
+    msg.textContent = parts.join("  ·  ");
+    if (res.added.length) document.getElementById("qa_text").value = "";
+  } catch (e) { msg.textContent = "Error: " + e.message; }
+  btn.disabled = false;
+}
+
+async function autoModeOn() {
+  const h = Number(document.getElementById("qa_auto").value || 0) || 3;
+  await apiPost("/api/auto-mode", { hours: h, everything: true, daily_limit: Number(document.getElementById("qa_daily").value || 0) }, "Auto mode ON: " + h + " h checks, daily limit applied to all profiles");
+}
+
+function renderAutoMode() {
+  const el = document.getElementById("autoModeLabel");
+  if (!el || !STATE.settings) return;
+  const h = Number(STATE.settings.auto_check_hours || 0);
+  el.innerHTML = h > 0
+    ? "🟢 <strong style='color:var(--text)'>Auto mode ON</strong>: checks every " + h + " h" + (STATE.next_auto ? " (next " + new Date(STATE.next_auto * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) + ")" : "") + ". Keep the black window open."
+    : "⚪ Auto mode OFF: new uploads are only found when you press Run / Download all.";
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  if (name === "library") loadLibrary();
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+async function apiPost(path, body = {}, okMsg = "") {
+  try {
+    const res = await fetch(API_BASE + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    if (okMsg) toast(okMsg);
+    await pollState();
+    return data;
+  } catch (err) {
+    toast("Error: " + err.message);
+    throw err;
+  }
+}
+
+async function pollState() {
+  try {
+    const res = await fetch(API_BASE + "/api/state?since=" + STATE.last_log_id);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.logs && data.logs.length) {
+      ALL_LOGS.push(...data.logs);
+      if (ALL_LOGS.length > 2500) ALL_LOGS = ALL_LOGS.slice(-2500);
+    }
+    STATE = data;
+    renderAll();
+  } catch (e) {
+    document.getElementById("envPills").innerHTML = '<span class="pill bad">Backend offline — run start.bat</span>';
+  }
+}
+
+function renderAll() {
+  renderEnv();
+  renderAutoMode();
+  renderChannels();
+  renderAccounts();
+  renderLogs();
+  if (!settingsLoaded && STATE.settings && STATE.settings.download_root) {
+    populateSettingsForm();
+    updateEstimator("settings");
+    settingsLoaded = true;
+  }
+}
+
+function renderEnv() {
+  const e = STATE.env || {};
+  const pills = [];
+  pills.push(e.ytdlp ? `<span class="pill ok">yt-dlp ${esc(e.ytdlp)}</span>` : `<span class="pill bad">yt-dlp missing</span>`);
+  pills.push(e.ffmpeg ? `<span class="pill ok">FFmpeg OK</span>` : `<span class="pill warn">FFmpeg missing</span>`);
+  pills.push(e.js_runtime ? `<span class="pill ok">JS: ${esc(e.js_runtime)}</span>` : `<span class="pill warn">Deno missing</span>`);
+  pills.push(e.impersonate ? `<span class="pill ok">TikTok cffi OK</span>` : `<span class="pill warn">curl_cffi missing</span>`);
+  document.getElementById("envPills").innerHTML = pills.join("");
+}
+
+async function setQuickQuota(val) {
+  const n = Number(val || 0);
+  await apiPost("/api/settings", { daily_limit: n }, n > 0 ? `Daily limit: ${n} video(s) per profile` : "No daily limit");
+}
+
+function renderChannels() {
+  const q = (document.getElementById("searchInput").value || "").toLowerCase();
+  const pf = document.getElementById("platformFilter").value;
+  const chans = STATE.channels || [];
+  const lib = STATE.library || {};
+  const disk = STATE.disk || {};
+  const defQuota = Number(STATE.settings?.daily_limit ?? 2);
+
+  document.getElementById("chanCount").textContent = chans.length;
+  document.getElementById("libCount").textContent = lib.count || 0;
+
+  let active = 0, totalFiles = 0, totalBytes = 0, totalKnown = 0, totalRem = 0, scannedProfiles = 0, enabledCount = 0;
+  chans.forEach(c => {
+    const st = c.runtime?.status;
+    if (st === "running" || st === "queued" || st === "stopping") active++;
+    if (c.enabled !== false) enabledCount++;
+    const dl = c.stats?.files || 0;
+    totalFiles += dl;
+    totalBytes += c.stats?.bytes || 0;
+    if (c.known_total && c.known_total > 0) {
+      scannedProfiles++;
+      totalKnown += c.known_total;
+      totalRem += Math.max(0, c.known_total - dl);
+    }
+  });
+
+  document.getElementById("statChannels").textContent = chans.length;
+  document.getElementById("statActive").textContent = active;
+  document.getElementById("statNextAuto").textContent = STATE.next_auto ? ("Next auto: " + new Date(STATE.next_auto * 1000).toLocaleTimeString()) : "Auto-check: off";
+
+  document.getElementById("statFiles").textContent = totalFiles.toLocaleString();
+  document.getElementById("statRemaining").textContent = scannedProfiles > 0 ? totalRem.toLocaleString() : "—";
+  const overallPct = totalKnown > 0 ? Math.min(100, Math.round((totalFiles / totalKnown) * 100)) : 0;
+  document.getElementById("statArchiveFill").style.width = overallPct + "%";
+  document.getElementById("statArchiveSub").textContent = scannedProfiles > 0
+    ? `${overallPct}% archived (${totalFiles.toLocaleString()} of ${totalKnown.toLocaleString()} across ${scannedProfiles} scanned profiles)`
+    : "Click Scan Counts to tally downloaded vs remaining";
+
+  const qSel = document.getElementById("quickQuotaSelect");
+  if (qSel && document.activeElement !== qSel) {
+    const hasOpt = Array.from(qSel.options).some(o => Number(o.value) === defQuota);
+    if (!hasOpt) {
+      const opt = document.createElement("option");
+      opt.value = String(defQuota);
+      opt.textContent = `${defQuota} videos / profile`;
+      qSel.appendChild(opt);
+    }
+    qSel.value = String(defQuota);
+  }
+  const runBatchBtn = document.getElementById("btnRunBatch");
+  if (runBatchBtn) {
+    runBatchBtn.textContent = defQuota > 0 ? `⬇ Download today's videos (${defQuota} per profile)` : "⬇ Download today's videos (all new)";
+  }
+  document.getElementById("statBatchEst").textContent = defQuota > 0
+    ? `${enabledCount} profiles × ${defQuota} = up to ${enabledCount * defQuota} videos per day · new uploads first, then oldest`
+    : `No daily limit across ${enabledCount} profiles`;
+
+  document.getElementById("statBytes").textContent = fmtBytes(totalBytes);
+  const avgAll = totalFiles > 0 ? (totalBytes / totalFiles) : (lib.avg_bytes || 0);
+  document.getElementById("statAvgVideo").textContent = fmtBytes(avgAll);
+
+  document.getElementById("statDiskFree").textContent = disk.free ? fmtBytes(disk.free) : "—";
+  document.getElementById("statDiskFill").style.width = (disk.pct || 0) + "%";
+  document.getElementById("statDiskSub").textContent = disk.total ? `${disk.pct}% used of ${fmtBytes(disk.total)}` : "—";
+
+  const pauseBtn = document.getElementById("btnPauseQueue");
+  pauseBtn.textContent = STATE.queue_paused ? "▶ Resume" : "⏸ Pause";
+
+  const libSel = document.getElementById("libChannelFilter");
+  const curLibCh = libSel.value;
+  libSel.innerHTML = `<option value="">All channels</option>` +
+    chans.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  if (curLibCh) libSel.value = curLibCh;
+
+  const filtered = chans.filter(c => {
+    if (pf !== "all" && c.platform !== pf) return false;
+    if (q && !(c.name + " " + c.url + " " + c.folder).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const box = document.getElementById("channelList");
+  if (!filtered.length) {
+    box.innerHTML = `<div class="section-box empty">No profiles yet. Click <strong>+ Add profile</strong> to add your TikTok profiles or YouTube channels.</div>`;
+    return;
+  }
+
+  box.innerHTML = filtered.map(c => {
+    const r = c.runtime || {};
+    const st = r.status || "idle";
+    const busy = st === "running" || st === "queued" || st === "stopping";
+    const pct = st === "done" ? 100 : (r.pct || 0);
+    const fillCls = ["done", "warning", "error"].includes(st) ? st : "";
+    const msg = r.message || c.last_result || "Ready";
+    const msgCls = ["done", "warning", "error"].includes(st) ? st : (c.last_status || "");
+    const idxInfo = (r.index && r.total) ? ` (${r.index}/${r.total})` : "";
+    const speedInfo = [r.speed, r.eta ? "ETA " + r.eta : ""].filter(Boolean).join(" · ");
+
+    const dlCount = c.stats?.files || 0;
+    const knownTot = c.known_total || 0;
+    const remCount = c.remaining;
+    const archPct = knownTot > 0 ? Math.min(100, Math.round((dlCount / knownTot) * 100)) : 0;
+
+    const effQuota = Number(c.effective_quota ?? defQuota);
+    const dayCap = Number(c.daily_limit || 0);
+    const todayN = Number(c.today_count || 0);
+    const effOrder = c.effective_order || "oldest_first";
+    const effectiveMaxMb = Number(c.max_video_mb || 0) || Number(STATE.settings?.default_max_video_mb || 0);
+    const capGb = Number(c.max_channel_gb || 0);
+    const avgChBytes = c.stats?.avg_bytes || 0;
+
+    return `<div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ch-title">
+            <h3>${esc(c.name)}</h3>
+            <span class="tag ${esc(c.platform)}">${esc(c.platform)}</span>
+            <span class="tag quota">📅 ${dayCap > 0 ? "today " + todayN + "/" + dayCap : (effQuota > 0 ? effQuota + " / run" : "No limit")}</span>
+            <span class="tag budget">${effOrder === "oldest_first" ? "🆕 New first, then oldest" : "⏩ Newest first"}</span>
+            ${c.tt_links_count ? `<span class="tag acc">🔗 ${c.tt_links_count} links</span>` : ''}
+            ${c.resolved_account ? `<span class="tag acc">🍪 ${esc(c.resolved_account)}</span>` : ''}
+            ${effectiveMaxMb > 0 ? `<span class="tag budget">≤ ${effectiveMaxMb} MB/vid</span>` : ''}
+            ${capGb > 0 ? `<span class="tag quota">Cap: ${capGb} GB</span>` : ''}
+            ${c.enabled === false ? '<span class="tag off">Paused</span>' : ''}
+          </div>
+          <div class="meta">
+            <span>✅ <strong style="color:#86efac">${dlCount}</strong> downloaded</span>
+            <span>⏳ <strong style="color:#fde68a">${remCount !== null && remCount !== undefined ? remCount : "?"}</strong> remaining${knownTot > 0 ? ` of <strong>${knownTot}</strong> (${archPct}%)` : ""}</span>
+            <span>📁 ${esc(c.resolved_folder)}</span>
+            <span>💾 ${fmtBytes(c.stats?.bytes || 0)}${avgChBytes ? ` (avg ${fmtBytes(avgChBytes)})` : ""}</span>
+          </div>
+        </div>
+        <div class="actions">
+          ${st === "queued" ? `<button class="sm" onclick="apiPost('/api/channels/${esc(c.id)}/promote', {}, 'Moved to front of queue')" title="Run next">⬆ Next</button>` : ""}
+          ${busy
+            ? `<button class="sm danger" onclick="apiPost('/api/channels/${esc(c.id)}/stop', {}, 'Stopping…')">■ Stop</button>`
+            : `<button class="sm primary" onclick="apiPost('/api/channels/${esc(c.id)}/run', {mode:'new'}, 'Queued batch download')">▶ Run</button>
+               <button class="sm" onclick="apiPost('/api/channels/${esc(c.id)}/run', {mode:'scan'}, 'Scanning profile counts')" title="Count downloaded vs remaining">📊 Scan</button>
+               <button class="sm" onclick="apiPost('/api/channels/${esc(c.id)}/run', {mode:'all'}, 'Queued full download')">⬇ All</button>`
+          }
+          <button class="sm" onclick="apiPost('/api/channels/${esc(c.id)}/open', {})" title="Open folder">📁</button>
+          <button class="sm" onclick="openChannelModal('${esc(c.id)}')">Edit</button>
+          <button class="sm" onclick="apiPost('/api/channels/${esc(c.id)}/reset', {}, 'Profile cache reset')" title="Refresh full profile catalog">Reset</button>
+          <button class="sm danger" onclick="deleteChannel('${esc(c.id)}', '${esc(c.name)}')">✕</button>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill ${fillCls}" style="width:${pct}%"></div></div>
+        <div class="status-line">
+          <span class="status-msg ${msgCls}">${esc(r.title ? r.title + idxInfo : msg)}</span>
+          <span>${esc(speedInfo)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function loadLibrary() {
+  const q = encodeURIComponent(document.getElementById("libSearch").value || "");
+  const ch = encodeURIComponent(document.getElementById("libChannelFilter").value || "");
+  const pf = encodeURIComponent(document.getElementById("libPlatformFilter").value || "all");
+  const sort = encodeURIComponent(document.getElementById("libSort").value || "newest");
+  try {
+    const res = await fetch(`${API_BASE}/api/library?q=${q}&channel=${ch}&platform=${pf}&sort=${sort}&limit=300`);
+    const data = await res.json();
+    document.getElementById("libSummaryPill").textContent =
+      `${data.filtered_count} videos · ${fmtBytes(data.filtered_bytes)} · avg ${fmtBytes(data.filtered_avg_bytes)}/video`;
+    const body = document.getElementById("libTableBody");
+    if (!data.items || !data.items.length) {
+      body.innerHTML = `<tr><td colspan="7" class="empty">No archived videos match this filter yet.</td></tr>`;
+      return;
+    }
+    body.innerHTML = data.items.map(v => `
+      <tr>
+        <td><strong>${esc(v.title)}</strong><div style="font-size:11px;color:var(--muted)">${esc(v.video_id)}</div></td>
+        <td>${esc(v.channel_name)} <span class="tag ${esc(v.platform)}">${esc(v.platform)}</span></td>
+        <td>${esc(v.upload_date || "—")}</td>
+        <td>${esc(fmtDur(v.duration))}</td>
+        <td><strong>${fmtBytes(v.filesize)}</strong></td>
+        <td>${esc((v.ext || "").toUpperCase())} ${v.resolution ? `(${esc(v.resolution)})` : ""}</td>
+        <td>
+          <button class="sm primary" onclick="playMedia(${v.id}, '${esc(v.title)}', '${esc(v.channel_name)} · ${fmtBytes(v.filesize)}')">▶ Play</button>
+        </td>
+      </tr>
+    `).join("");
+  } catch (e) {
+    toast("Could not load library: " + e.message);
+  }
+}
+
+function playMedia(id, title, meta) {
+  document.getElementById("playerTitle").textContent = title;
+  document.getElementById("playerMeta").textContent = meta;
+  const vp = document.getElementById("videoPlayer");
+  vp.src = `${API_BASE}/api/media/${id}`;
+  openModal("playerModal");
+  vp.play().catch(() => {});
+}
+
+function closePlayer() {
+  const vp = document.getElementById("videoPlayer");
+  vp.pause();
+  vp.removeAttribute("src");
+  vp.load();
+  closeModal("playerModal");
+}
+
+function renderAccounts() {
+  const profs = STATE.cookie_profiles || [];
+  document.getElementById("accCount").textContent = profs.length;
+  const box = document.getElementById("accountList");
+  if (!profs.length) {
+    box.innerHTML = `<div class="section-box empty">No cookie accounts added yet. Add YouTube or TikTok cookies if downloads require sign-in.</div>`;
+    return;
+  }
+  box.innerHTML = profs.map(p => {
+    const chk = p.check || {};
+    const statusTxt = p.type === "browser"
+      ? `Browser session: ${p.browser}${p.browser_profile ? " (" + p.browser_profile + ")" : ""}`
+      : (chk.detail || "Cookie file");
+    const badgeCls = p.type === "browser" || chk.ok ? "ok" : "warn";
+    return `<div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ch-title">
+            <h3>${esc(p.name)}</h3>
+            <span class="pill ${badgeCls}">${esc(statusTxt)}</span>
+          </div>
+        </div>
+        <div class="actions">
+          ${p.type === "file" ? `<button class="sm" onclick="openAccountModal('${esc(p.id)}')">↻ Refresh cookies</button>` : ""}
+          <button class="sm danger" onclick="deleteAccount('${esc(p.id)}', '${esc(p.name)}')">Delete</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderLogs() {
+  document.getElementById("logCount").textContent = ALL_LOGS.length;
+  const filter = document.getElementById("logLevelFilter").value;
+  const allow = {
+    all: new Set(["debug", "info", "success", "warning", "error"]),
+    info: new Set(["info", "success", "warning", "error"]),
+    warning: new Set(["warning", "error"]),
+    error: new Set(["error"])
+  }[filter];
+
+  const box = document.getElementById("logBox");
+  box.innerHTML = ALL_LOGS.filter(l => allow.has(l.level)).map(l => {
+    const t = new Date(l.t * 1000).toLocaleTimeString();
+    const ch = l.ch ? `<span class="log-ch">[${esc(l.ch)}]</span> ` : "";
+    return `<div class="log-line lvl-${esc(l.level)}"><span class="log-t">${esc(t)}</span> ${ch}${esc(l.msg)}</div>`;
+  }).join("");
+  if (document.getElementById("autoScroll").checked) box.scrollTop = box.scrollHeight;
+}
+
+function clearLogs() {
+  ALL_LOGS = [];
+  renderLogs();
+}
+
+function populateProfileSelect(selectId, includeDefault) {
+  const sel = document.getElementById(selectId);
+  const cur = sel.value;
+  const opts = [];
+  if (includeDefault) {
+    opts.push(`<option value="default">Automatic (match platform)</option>`);
+    opts.push(`<option value="">None (public / no cookies)</option>`);
+  } else {
+    opts.push(`<option value="">None</option>`);
+  }
+  (STATE.cookie_profiles || []).forEach(p => {
+    opts.push(`<option value="${esc(p.id)}">${esc(p.name)}</option>`);
+  });
+  sel.innerHTML = opts.join("");
+  if (cur) sel.value = cur;
+}
+
+function applyPreset(maxMb, minMb, capGb, minM, minS, maxM, maxS) {
+  document.getElementById("ch_max_video_mb").value = maxMb;
+  document.getElementById("ch_min_video_mb").value = minMb;
+  document.getElementById("ch_max_channel_gb").value = capGb;
+  document.getElementById("ch_min_dur_m").value = minM;
+  document.getElementById("ch_min_dur_s").value = minS;
+  document.getElementById("ch_max_dur_m").value = maxM;
+  document.getElementById("ch_max_dur_s").value = maxS;
+  updateChannelEstimator();
+}
+
+function updateChannelEstimator() {
+  const q = document.getElementById("ch_quality").value;
+  const effQ = q === "default" ? (STATE.settings?.default_quality || "1080") : q;
+  const rate = (STATE.quality_rates || {})[effQ] || 22;
+  const est10 = Math.round(rate * 10);
+  const maxMb = Number(document.getElementById("ch_max_video_mb").value || 0);
+  const capGb = Number(document.getElementById("ch_max_channel_gb").value || 0);
+  let msg = `At <strong>${effQ === "audio" ? "MP3 Audio" : effQ + "p"}</strong>, a 10-min video is ~<strong>${est10} MB</strong> (1-min TikTok/Short is ~<strong>${Math.round(rate)} MB</strong>).`;
+  if (maxMb > 0) {
+    const approxMin = Math.max(1, Math.round(maxMb / rate));
+    msg += ` With <strong>${maxMb} MB/video</strong> cap, videos up to ~${approxMin} min keep full ${effQ}p.`;
+  }
+  if (capGb > 0 && est10 > 0) {
+    const estVids = Math.floor((capGb * 1024) / (maxMb > 0 ? Math.min(est10, maxMb) : est10));
+    msg += ` A <strong>${capGb} GB</strong> channel cap holds ~<strong>${estVids}</strong> videos.`;
+  }
+  document.getElementById("chEstimatorNote").innerHTML = msg;
+}
+
+function updateEstimator() {
+  const q = document.getElementById("est_quality").value;
+  const mins = Math.max(1, Number(document.getElementById("est_mins").value || 10));
+  const count = Math.max(1, Number(document.getElementById("est_count").value || 100));
+  const rate = (STATE.quality_rates || {})[q] || 22;
+  const perVideoMb = Math.round(rate * mins);
+  const totalGb = ((perVideoMb * count) / 1024).toFixed(1);
+  const freeGb = STATE.disk?.free ? (STATE.disk.free / (1024 ** 3)) : 0;
+  const fitCount = freeGb > 0 ? Math.floor((freeGb * 1024) / perVideoMb) : 0;
+  document.getElementById("est_settings_out").innerHTML =
+    `Estimated: <strong>~${perVideoMb} MB / video</strong> · ${count} videos = <strong>${totalGb} GB</strong>` +
+    (fitCount > 0 ? ` · Free space fits ~<strong>${fitCount.toLocaleString()}</strong> videos` : "");
+  document.getElementById("est_settings_out").dataset.perVideoMb = perVideoMb;
+}
+
+function applyEstimatedDefault() {
+  const mb = Number(document.getElementById("est_settings_out").dataset.perVideoMb || 0);
+  if (mb > 0) {
+    document.getElementById("set_default_max_video_mb").value = mb;
+    toast(`Set default max size per video to ${mb} MB (click Save settings to apply)`);
+  }
+}
+
+function splitMinSec(totalMinutes) {
+  const totalSec = Math.round(Number(totalMinutes || 0) * 60);
+  return { m: Math.floor(totalSec / 60), s: totalSec % 60 };
+}
+
+function openChannelModal(cid = "") {
+  populateProfileSelect("ch_cookie_profile", true);
+  const c = cid ? (STATE.channels || []).find(x => x.id === cid) : null;
+  document.getElementById("chModalTitle").textContent = c ? "Edit channel" : "Add channel";
+  document.getElementById("ch_id").value = c ? c.id : "";
+  document.getElementById("ch_url").value = c ? c.url : "";
+  document.getElementById("ch_name").value = c ? c.name : "";
+  document.getElementById("ch_folder").value = c ? c.folder : "";
+  document.getElementById("ch_content").value = c ? (c.content || "videos") : "videos";
+  document.getElementById("ch_quality").value = c ? (c.quality || "default") : "default";
+  document.getElementById("ch_cookie_profile").value = c ? (c.cookie_profile ?? "default") : "default";
+  document.getElementById("ch_max_video_mb").value = c ? (c.max_video_mb || 0) : 0;
+  document.getElementById("ch_min_video_mb").value = c ? (c.min_video_mb || 0) : 0;
+  document.getElementById("ch_max_channel_gb").value = c ? (c.max_channel_gb || 0) : 0;
+  document.getElementById("ch_date_after_days").value = c ? (c.date_after_days || 0) : 0;
+  document.getElementById("ch_videos_per_run").value = c ? (c.videos_per_run || c.max_videos || 0) : 0;
+  document.getElementById("ch_download_order").value = c ? (c.download_order || "default") : "default";
+
+  const minD = splitMinSec(c ? c.min_duration_min : 0);
+  const maxD = splitMinSec(c ? c.max_duration_min : 0);
+  document.getElementById("ch_min_dur_m").value = minD.m;
+  document.getElementById("ch_min_dur_s").value = minD.s;
+  document.getElementById("ch_max_dur_m").value = maxD.m;
+  document.getElementById("ch_max_dur_s").value = maxD.s;
+
+  document.getElementById("ch_include_keywords").value = c ? (c.include_keywords || "") : "";
+  document.getElementById("ch_exclude_keywords").value = c ? (c.exclude_keywords || "") : "";
+  document.getElementById("ch_enabled").checked = c ? (c.enabled !== false) : true;
+  document.getElementById("ch_sample_video").value = c ? (c.sample_video || "") : "";
+  document.getElementById("ch_links_text").value = "";
+  document.getElementById("ch_links_count").textContent = (c && c.tt_links_count) ? (c.tt_links_count + " links saved") : "";
+  toggleTikTokBox();
+  updateChannelEstimator();
+  openModal("channelModal");
+}
+
+function importLinksFromFiles(ev) {
+  const files = [...(ev.target.files || [])];
+  if (!files.length) return;
+  const want = (document.getElementById("ch_url").value.match(/@([A-Za-z0-9._]+)/) || [])[1];
+  let pending = files.length, found = new Map();
+  files.forEach(f => {
+    const rd = new FileReader();
+    rd.onload = () => {
+      // saved pages may hold links plain, JSON-escaped (\/ or \u002F) or URL-encoded
+      const txt = String(rd.result).replace(/\\u002F/gi, "/").replace(/\\\//g, "/").replace(/%2F/gi, "/").replace(/=\r?\n/g, "");
+      const re = /tiktok\.com\/@([A-Za-z0-9._]+)\/video\/(\d{15,22})/g;
+      let m;
+      while ((m = re.exec(txt))) {
+        if (want && m[1].toLowerCase() !== want.toLowerCase()) continue;
+        found.set(m[2], `https://www.tiktok.com/@${m[1]}/video/${m[2]}`);
+      }
+      if (--pending === 0) finishImport(found, want);
+    };
+    rd.onerror = () => { if (--pending === 0) finishImport(found, want); };
+    rd.readAsText(f);
+  });
+  ev.target.value = "";
+}
+
+function finishImport(found, want) {
+  if (!found.size) {
+    toast(want ? `No video links of @${want} found in that file. Scroll the profile to the bottom first, then save with "Webpage, Complete".`
+               : "No TikTok video links found in that file.");
+    return;
+  }
+  const box = document.getElementById("ch_links_text");
+  box.value = (box.value ? box.value.trim() + "\n" : "") + [...found.values()].join("\n");
+  toast(`${found.size} video links imported — now click Save (or Save & download ALL).`);
+}
+
+function toggleTikTokBox() {
+  const u = (document.getElementById("ch_url").value || "").toLowerCase();
+  document.getElementById("ttLinksBox").style.display = (u.includes("tiktok.com") || u.startsWith("tiktokuser:")) ? "block" : "none";
+}
+document.getElementById("ch_url").addEventListener("input", toggleTikTokBox);
+
+async function copyCollectorScript() {
+  let script = "";
+  try {
+    const res = await fetch(API_BASE + "/api/collector-script");
+    script = (await res.json()).script || "";
+  } catch (e) {}
+  if (!script) { toast("Could not load the collector script"); return; }
+  try { await navigator.clipboard.writeText(script); }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = script; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e2) {} ta.remove();
+  }
+  toast("Collector script copied — now paste it into the console on the TikTok profile page");
+}
+
+async function clearChannelLinks() {
+  const cid = document.getElementById("ch_id").value;
+  if (!cid) { toast("Save the channel first."); return; }
+  if (!confirm("Remove the saved video-link list for this channel? (Downloaded videos stay.)")) return;
+  await apiPost(`/api/channels/${cid}/links`, { text: "", replace: true }, "Link list cleared");
+  document.getElementById("ch_links_count").textContent = "";
+}
+
+async function saveChannel(runMode) {
+  const cid = document.getElementById("ch_id").value;
+  const minTotalSec = Number(document.getElementById("ch_min_dur_m").value || 0) * 60 + Number(document.getElementById("ch_min_dur_s").value || 0);
+  const maxTotalSec = Number(document.getElementById("ch_max_dur_m").value || 0) * 60 + Number(document.getElementById("ch_max_dur_s").value || 0);
+  const payload = {
+    url: document.getElementById("ch_url").value.trim(),
+    name: document.getElementById("ch_name").value.trim(),
+    folder: document.getElementById("ch_folder").value.trim(),
+    content: document.getElementById("ch_content").value,
+    quality: document.getElementById("ch_quality").value,
+    cookie_profile: document.getElementById("ch_cookie_profile").value,
+    max_video_mb: Number(document.getElementById("ch_max_video_mb").value || 0),
+    min_video_mb: Number(document.getElementById("ch_min_video_mb").value || 0),
+    max_channel_gb: Number(document.getElementById("ch_max_channel_gb").value || 0),
+    date_after_days: Number(document.getElementById("ch_date_after_days").value || 0),
+    videos_per_run: Number(document.getElementById("ch_videos_per_run").value || 0),
+    max_videos: Math.max(0, Number(document.getElementById("ch_videos_per_run").value || 0)),
+    download_order: document.getElementById("ch_download_order").value,
+    min_duration_min: minTotalSec > 0 ? Number((minTotalSec / 60).toFixed(4)) : 0,
+    max_duration_min: maxTotalSec > 0 ? Number((maxTotalSec / 60).toFixed(4)) : 0,
+    include_keywords: document.getElementById("ch_include_keywords").value.trim(),
+    exclude_keywords: document.getElementById("ch_exclude_keywords").value.trim(),
+    enabled: document.getElementById("ch_enabled").checked,
+    sample_video: document.getElementById("ch_sample_video").value.trim(),
+    links_text: document.getElementById("ch_links_text").value,
+    run: Boolean(runMode)
+  };
+  if (!payload.url) { toast("Please enter a channel or profile URL."); return; }
+
+  let targetId = cid;
+  if (cid) {
+    await apiPost(`/api/channels/${cid}/edit`, payload, "Channel updated");
+  } else {
+    const res = await apiPost("/api/channels/add", payload, "Channel added");
+    targetId = res.id;
+  }
+  closeModal("channelModal");
+  if (runMode && targetId) {
+    await apiPost(`/api/channels/${targetId}/run`, { mode: runMode }, "Queued download");
+  }
+}
+
+async function deleteChannel(cid, name) {
+  if (!confirm(`Remove "${name}" from TubeVault?\n(Downloaded files on disk will be kept.)`)) return;
+  await apiPost(`/api/channels/${cid}/delete`, {}, "Channel removed");
+}
+
+function openAccountModal(pid = "") {
+  const p = pid ? (STATE.cookie_profiles || []).find(x => x.id === pid) : null;
+  document.getElementById("accModalTitle").textContent = p ? `Refresh cookies: ${p.name}` : "Add account";
+  document.getElementById("acc_id").value = p ? p.id : "";
+  document.getElementById("acc_name").value = p ? p.name : "";
+  document.getElementById("acc_type").value = p ? p.type : "file";
+  document.getElementById("acc_content").value = "";
+  document.getElementById("accNameRow").style.display = p ? "none" : "block";
+  document.getElementById("accTypeRow").style.display = p ? "none" : "block";
+  toggleAccType();
+  openModal("accountModal");
+}
+
+function toggleAccType() {
+  const isFile = document.getElementById("acc_type").value === "file";
+  document.getElementById("accFileFields").style.display = isFile ? "block" : "none";
+  document.getElementById("accBrowserFields").style.display = isFile ? "none" : "grid";
+}
+
+function loadCookieFile(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { document.getElementById("acc_content").value = reader.result; };
+  reader.readAsText(file);
+}
+
+async function saveAccount() {
+  const pid = document.getElementById("acc_id").value;
+  if (pid) {
+    await apiPost(`/api/cookies/${pid}/replace`, { content: document.getElementById("acc_content").value }, "Cookies refreshed");
+  } else {
+    await apiPost("/api/cookies/add", {
+      name: document.getElementById("acc_name").value.trim() || "Account",
+      type: document.getElementById("acc_type").value,
+      content: document.getElementById("acc_content").value,
+      browser: document.getElementById("acc_browser").value,
+      browser_profile: document.getElementById("acc_browser_profile").value.trim()
+    }, "Account added");
+  }
+  closeModal("accountModal");
+}
+
+async function deleteAccount(pid, name) {
+  if (!confirm(`Delete account "${name}"?`)) return;
+  await apiPost(`/api/cookies/${pid}/delete`, {}, "Account deleted");
+}
+
+function populateSettingsForm() {
+  const s = STATE.settings || {};
+  populateProfileSelect("set_default_cookie_profile", false);
+  document.getElementById("set_default_videos_per_run").value = s.default_videos_per_run ?? 2;
+  document.getElementById("set_default_download_order").value = s.default_download_order || "oldest_first";
+  document.getElementById("set_tiktok_bypass_mode").value = s.tiktok_bypass_mode || "auto";
+  document.getElementById("set_download_root").value = s.download_root || "";
+  document.getElementById("set_default_quality").value = s.default_quality || "1080";
+  document.getElementById("set_default_max_video_mb").value = s.default_max_video_mb ?? 0;
+  document.getElementById("set_budget_fit_quality").checked = s.budget_fit_quality !== false;
+  document.getElementById("set_min_free_disk_gb").value = s.min_free_disk_gb ?? 5;
+  document.getElementById("set_filename_template").value = s.filename_template || "date_title";
+  document.getElementById("set_sponsorblock").value = s.sponsorblock || "off";
+  document.getElementById("set_max_parallel").value = s.max_parallel ?? 2;
+  document.getElementById("set_concurrent_fragments").value = s.concurrent_fragments ?? 4;
+  document.getElementById("set_retries").value = s.retries ?? 5;
+  document.getElementById("set_default_cookie_profile").value = s.default_cookie_profile || "";
+  document.getElementById("set_sleep_min").value = s.sleep_min ?? 3;
+  document.getElementById("set_sleep_max").value = s.sleep_max ?? 8;
+  document.getElementById("set_rate_limit").value = s.rate_limit || "";
+  document.getElementById("set_daily_limit").value = s.daily_limit ?? 2;
+  document.getElementById("set_auto_check_hours").value = s.auto_check_hours ?? 0;
+  document.getElementById("set_auto_check_on_start").checked = s.auto_check_on_start !== false;
+  document.getElementById("set_schedule_window_enabled").checked = Boolean(s.schedule_window_enabled);
+  document.getElementById("set_schedule_start").value = s.schedule_start || "01:00";
+  document.getElementById("set_schedule_end").value = s.schedule_end || "07:00";
+  document.getElementById("set_fast_check").checked = Boolean(s.fast_check);
+  document.getElementById("set_embed_metadata").checked = Boolean(s.embed_metadata);
+  document.getElementById("set_embed_chapters").checked = s.embed_chapters !== false;
+  document.getElementById("set_embed_thumbnail").checked = Boolean(s.embed_thumbnail);
+  document.getElementById("set_write_thumbnail").checked = Boolean(s.write_thumbnail);
+  document.getElementById("set_write_description").checked = Boolean(s.write_description);
+  document.getElementById("set_write_info_json").checked = Boolean(s.write_info_json);
+  document.getElementById("set_subtitles").checked = Boolean(s.subtitles);
+  document.getElementById("set_sub_langs").value = s.sub_langs || "en";
+  document.getElementById("set_proxy_mode").value = s.proxy_mode || "auto";
+  document.getElementById("set_proxy_url").value = s.proxy_url || "";
+  document.getElementById("set_post_hook_cmd").value = s.post_hook_cmd || "";
+}
+
+async function saveSettings(ev) {
+  ev.preventDefault();
+  await apiPost("/api/settings", {
+    default_videos_per_run: Number(document.getElementById("set_default_videos_per_run").value || 0),
+    default_download_order: document.getElementById("set_default_download_order").value,
+    tiktok_bypass_mode: document.getElementById("set_tiktok_bypass_mode").value,
+    download_root: document.getElementById("set_download_root").value.trim(),
+    default_quality: document.getElementById("set_default_quality").value,
+    default_max_video_mb: Number(document.getElementById("set_default_max_video_mb").value || 0),
+    budget_fit_quality: document.getElementById("set_budget_fit_quality").checked,
+    min_free_disk_gb: Number(document.getElementById("set_min_free_disk_gb").value || 0),
+    filename_template: document.getElementById("set_filename_template").value,
+    sponsorblock: document.getElementById("set_sponsorblock").value,
+    max_parallel: Number(document.getElementById("set_max_parallel").value || 2),
+    concurrent_fragments: Number(document.getElementById("set_concurrent_fragments").value || 4),
+    retries: Number(document.getElementById("set_retries").value || 5),
+    default_cookie_profile: document.getElementById("set_default_cookie_profile").value,
+    sleep_min: Number(document.getElementById("set_sleep_min").value || 0),
+    sleep_max: Number(document.getElementById("set_sleep_max").value || 0),
+    rate_limit: document.getElementById("set_rate_limit").value.trim(),
+    daily_limit: Number(document.getElementById("set_daily_limit").value || 0),
+    auto_check_hours: Number(document.getElementById("set_auto_check_hours").value || 0),
+    auto_check_on_start: document.getElementById("set_auto_check_on_start").checked,
+    schedule_window_enabled: document.getElementById("set_schedule_window_enabled").checked,
+    schedule_start: document.getElementById("set_schedule_start").value || "01:00",
+    schedule_end: document.getElementById("set_schedule_end").value || "07:00",
+    fast_check: document.getElementById("set_fast_check").checked,
+    embed_metadata: document.getElementById("set_embed_metadata").checked,
+    embed_chapters: document.getElementById("set_embed_chapters").checked,
+    embed_thumbnail: document.getElementById("set_embed_thumbnail").checked,
+    write_thumbnail: document.getElementById("set_write_thumbnail").checked,
+    write_description: document.getElementById("set_write_description").checked,
+    write_info_json: document.getElementById("set_write_info_json").checked,
+    subtitles: document.getElementById("set_subtitles").checked,
+    sub_langs: document.getElementById("set_sub_langs").value.trim() || "en",
+    proxy_mode: document.getElementById("set_proxy_mode").value,
+    proxy_url: document.getElementById("set_proxy_url").value.trim(),
+    post_hook_cmd: document.getElementById("set_post_hook_cmd").value.trim()
+  }, "Settings saved");
+}
+
+async function importBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const res = await apiPost("/api/backup/import", parsed);
+    settingsLoaded = false;
+    await pollState();
+    toast(`Restored ${res.added || 0} channel(s) from backup`);
+  } catch (e) {
+    toast("Backup import failed: " + e.message);
+  } finally {
+    ev.target.value = "";
+  }
+}
+
+async function browseRoot() {
+  const res = await apiPost("/api/browse", { initial: document.getElementById("set_download_root").value });
+  if (res && res.path) document.getElementById("set_download_root").value = res.path;
+}
+
+async function testEndpoint(path, label) {
+  const out = document.getElementById("testResult");
+  out.textContent = label;
+  const res = await apiPost(path, {});
+  out.textContent = res.message || "";
+}
+
+async function updateYtdlp() {
+  const btn = document.getElementById("btnUpdateYtdlp");
+  btn.disabled = true;
+  btn.textContent = "Updating nightly…";
+  try {
+    const res = await apiPost("/api/update-ytdlp", {});
+    toast(res.ok ? `Updated yt-dlp nightly to ${res.version}` : "yt-dlp update failed (see Activity)");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "↻ Update yt-dlp (Nightly)";
+  }
+}
+
+pollState();
+setInterval(pollState, 1500);
+</script>
+</body>
+</html>
