@@ -32,8 +32,16 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: |
-          choco install innosetup -y --no-progress
-          & "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe" installer.iss
+          $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) {
+            $iscc = Get-ChildItem "C:\Program Files (x86)", "C:\Program Files", "C:\ProgramData\chocolatey" -Recurse -Filter ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress --force
+            $iscc = Get-ChildItem "C:\Program Files (x86)", "C:\Program Files" -Recurse -Filter ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          }
+          Write-Host "Using $iscc"
+          & $iscc installer.iss
       - uses: actions/upload-artifact@v4
         with:
           name: TubeVault-Setup
